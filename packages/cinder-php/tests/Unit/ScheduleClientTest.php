@@ -48,8 +48,8 @@ it('describes interval tasks with a null cron expression', function () {
     ]);
 })->group('schedule');
 
-it('caps task keys at 255 characters', function () {
-    expect(mb_strlen(ScheduledTask::cron(str_repeat('k', 300), '* * * * *', 'UTC', 5)->key))->toBe(255);
+it('caps task keys at 750 characters', function () {
+    expect(mb_strlen(ScheduledTask::cron(str_repeat('k', 800), '* * * * *', 'UTC', 5)->key))->toBe(750);
 })->group('schedule');
 
 it('registers a single task with a POST', function () {

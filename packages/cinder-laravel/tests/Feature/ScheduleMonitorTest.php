@@ -3,6 +3,7 @@
 use Cinderwatch\Laravel\ScheduleMonitor\ScheduleMonitor;
 use Cinderwatch\Laravel\Tests\Fixtures\FakeHttpClient;
 use Cinderwatch\ScheduleMonitor\ScheduleClient;
+use Cinderwatch\ScheduleMonitor\ScheduledTask;
 use GuzzleHttp\Psr7\HttpFactory;
 use Illuminate\Console\Events\ScheduledTaskFailed;
 use Illuminate\Console\Events\ScheduledTaskFinished;
@@ -199,11 +200,13 @@ it('reports an exception thrown by the task as exit code one', function () {
         ->and($body)->not->toHaveKey('duration_ms');
 })->group('schedule-monitor');
 
-it('sends heartbeats for tasks whose command is longer than the synced key', function () {
+it('syncs long commands and sends their heartbeats', function (int $models, int $expectedLength) {
     $http = new FakeHttpClient;
     $schedule = new Schedule('UTC');
-    $event = $schedule->command('inspire', ['--model' => array_fill(0, 10, 'App\\Models\\SomeLongModelName')])->daily();
-    $syncedKey = mb_substr('inspire '.implode(' ', array_fill(0, 10, "--model='App\\Models\\SomeLongModelName'")), 0, 255);
+    $event = $schedule->command('inspire', ['--model' => array_fill(0, $models, 'App\\Models\\SomeLongModelName')])->daily();
+    $syncedKey = mb_substr('inspire '.implode(' ', array_fill(0, $models, "--model='App\\Models\\SomeLongModelName'")), 0, ScheduledTask::MAX_KEY_LENGTH);
+
+    expect(mb_strlen($syncedKey))->toBe($expectedLength);
 
     $http->addResponse(200, (string) json_encode(['tasks' => [[
         'key' => $syncedKey,
@@ -217,7 +220,10 @@ it('sends heartbeats for tasks whose command is longer than the synced key', fun
 
     expect(json_decode((string) $http->requests[0]->getBody(), true)['tasks'][0]['key'])->toBe($syncedKey)
         ->and(lastHeartbeat($http))->toBe([SYNCED_TASK_URL, ['event' => 'started']]);
-})->group('schedule-monitor');
+})->with([
+    'kept whole beyond 255 characters' => [10, 397],
+    'cut consistently beyond the maximum' => [30, ScheduledTask::MAX_KEY_LENGTH],
+])->group('schedule-monitor');
 
 it('sends no heartbeat for tasks it does not know', function () {
     $http = new FakeHttpClient;

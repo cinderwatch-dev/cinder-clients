@@ -9,7 +9,7 @@ namespace Cinderwatch\ScheduleMonitor;
  */
 class ScheduledTask
 {
-    public const MAX_KEY_LENGTH = 255;
+    public const MAX_KEY_LENGTH = 750;
 
     private function __construct(
         public readonly string $key,
