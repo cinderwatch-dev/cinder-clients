@@ -2,6 +2,12 @@
 
 All notable changes to `cinderwatch/cinder-laravel` are documented here.
 
+## [1.0.1] - 2026-12-01
+
+### Fixed
+
+- Scheduled tasks skipped by a `->when()` or `->skip()` constraint send a `skipped` heartbeat instead of nothing, so Cinder no longer reports them as late.
+
 ## [1.0.0] - 2026-11-27
 
 First stable release.

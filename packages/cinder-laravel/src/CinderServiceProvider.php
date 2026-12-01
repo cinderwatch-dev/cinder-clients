@@ -34,6 +34,7 @@ use Illuminate\Console\Events\CommandFinished;
 use Illuminate\Console\Events\CommandStarting;
 use Illuminate\Console\Events\ScheduledTaskFailed;
 use Illuminate\Console\Events\ScheduledTaskFinished;
+use Illuminate\Console\Events\ScheduledTaskSkipped;
 use Illuminate\Console\Events\ScheduledTaskStarting;
 use Illuminate\Contracts\Http\Kernel as HttpKernel;
 use Illuminate\Database\Events\QueryExecuted;
@@ -172,6 +173,7 @@ class CinderServiceProvider extends PackageServiceProvider
             Event::listen(ScheduledTaskStarting::class, [ScheduleMonitor::class, 'handleStarting']);
             Event::listen(ScheduledTaskFinished::class, [ScheduleMonitor::class, 'handleFinished']);
             Event::listen(ScheduledTaskFailed::class, [ScheduleMonitor::class, 'handleFailed']);
+            Event::listen(ScheduledTaskSkipped::class, [ScheduleMonitor::class, 'handleSkipped']);
         }
 
         $this->registerTelemetryFlush();

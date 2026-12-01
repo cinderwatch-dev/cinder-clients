@@ -541,7 +541,8 @@ php artisan cinder:schedule-sync
 
 Each task is keyed by its command (or the job or closure description) and sent with its cron expression, timezone,
 description and grace period. From then on every run sends a `started` heartbeat and then a `succeeded` or `failed`
-one with its duration, peak memory, exit code and error message.
+one with its duration, peak memory, exit code and error message. A run stopped by a `->when()` or `->skip()` constraint
+sends a `skipped` heartbeat, so the task is not reported late.
 
 Give closures a description so they keep the same key between deploys:
 
