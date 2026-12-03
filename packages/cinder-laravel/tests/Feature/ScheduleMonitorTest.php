@@ -222,7 +222,8 @@ it('syncs long commands and sends their heartbeats', function (int $models, int 
         ->and(lastHeartbeat($http))->toBe([SYNCED_TASK_URL, ['event' => 'started']]);
 })->with([
     'kept whole beyond 255 characters' => [10, 397],
-    'cut consistently beyond the maximum' => [30, ScheduledTask::MAX_KEY_LENGTH],
+    'kept whole beyond 750 characters' => [30, 1177],
+    'cut consistently beyond the maximum' => [260, ScheduledTask::MAX_KEY_LENGTH],
 ])->group('schedule-monitor');
 
 it('sends no heartbeat for tasks it does not know', function () {
